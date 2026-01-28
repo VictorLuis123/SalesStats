@@ -1,0 +1,46 @@
+from app import *
+
+def sync_config(spreadsheet, config_ws_name="Config"):
+    config_ws = spreadsheet.worksheet(config_ws_name)
+
+    # Read existing config
+    rows = config_ws.get_all_records()
+    #print(rows[0].keys())
+    config_by_gid = {int(r[' Sheet GID ']): r for r in rows}
+    
+    # Get actual worksheets
+    worksheets = spreadsheet.worksheets()
+
+    updates = []
+    seen_gids = set()
+
+    for ws in worksheets:
+        gid = ws.id
+        name = ws.title
+        seen_gids.add(gid)
+
+        if name[-1]!='P':
+            continue
+        if gid not in config_by_gid:
+            # New sheet → add row
+            updates.append([gid, name, ""])
+        else:
+            # Name changed → update name
+            if config_by_gid[gid]["Sheet Name"] != name:
+                row_idx = rows.index(config_by_gid[gid]) + 2
+                config_ws.update(f"B{row_idx}", name)
+
+    # Append new rows if needed
+    if updates:
+        config_ws.append_rows(updates)
+
+    # Optional: warn about deleted sheets
+    deleted = set(config_by_gid.keys()) - seen_gids
+    if deleted:
+        print("Warning: config entries for deleted sheets:", deleted)
+
+if  __name__ == "__main__":
+    print("HIIIII")
+    SHEET_ID = "1algDyWSWfiwGUrOKem64e73DnhxoZICRFlZs0BRnRk8"
+    sh = client.open_by_key(SHEET_ID)
+    sync_config(sh)
