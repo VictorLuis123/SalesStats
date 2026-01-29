@@ -15,8 +15,11 @@ creds = Credentials.from_service_account_file(
     CREDENTIALS_FILE,
     scopes=SCOPES
 )
-
+#Implement the NO_PROFIT part now, because it does not need any more data
 def singleWorksheetStats(work_sheet):
+    NO_PROFIT="NO_PROFIT"
+    NORMAL_SELL="NORMAL_SELL"
+
     data = work_sheet.get_all_values()
 
     daily_profit={}
@@ -38,7 +41,8 @@ def singleWorksheetStats(work_sheet):
             unit_profit = int(gid_to_profit[work_sheet.id])
 
             if year == 2026 and month == 1:
-                daily_profit[day]+= abs(pcs)*unit_profit 
+                if row[5] == NORMAL_SELL:
+                    daily_profit[day]+= abs(pcs)*unit_profit 
 
     days = sorted(daily_profit.keys())
     profit = [daily_profit[d] for d in days]
@@ -98,9 +102,10 @@ if __name__ == '__main__':
         for row in rows
     }
 
-    
+    arroz_sheet=spread_sheet.worksheet("Arroz(1kg)_P")
+    singleWorksheetStats(arroz_sheet)
     #Iterar las work_sheets y ejecutar la funcion para ver los profits diarios por
     #productos
-    for work_sheet in sheets_list:
-        singleWorksheetStats(work_sheet)
+    #for work_sheet in sheets_list:
+    #    singleWorksheetStats(work_sheet)
         
