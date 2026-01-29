@@ -1,4 +1,22 @@
-from app import *
+import gspread
+from google.oauth2.service_account import Credentials
+
+# Path to your service account JSON
+CREDENTIALS_FILE = "glowing-arcadia-485521-k3-7ef2080db84e.json"
+
+# Scopes needed
+SCOPES = [
+    "https://www.googleapis.com/auth/spreadsheets",
+    "https://www.googleapis.com/auth/drive"
+]
+
+# Authenticate
+creds = Credentials.from_service_account_file(
+    CREDENTIALS_FILE,
+    scopes=SCOPES
+)
+
+client = gspread.authorize(creds)
 
 def sync_config(spreadsheet, config_ws_name="Config"):
     config_ws = spreadsheet.worksheet(config_ws_name)
@@ -28,7 +46,11 @@ def sync_config(spreadsheet, config_ws_name="Config"):
             # Name changed → update name
             if config_by_gid[gid]["Sheet Name"] != name:
                 row_idx = rows.index(config_by_gid[gid]) + 2
-                config_ws.update(f"B{row_idx}", name)
+                config_ws.update(
+                    range_name=f"B{row_idx}",
+                    values=[[name]]
+                )
+
 
     # Append new rows if needed
     if updates:

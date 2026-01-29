@@ -1,0 +1,9 @@
+1- Poner la misma escala a la izquierda, que el maximo siempre sea el mismo numero, por ejemplo 8000
+2- Poner la 'unidad' en el eje y mas pequenna que 250, por ejemplo 100
+3- manejar los 'regalos'
+4- manejar las cosas en las que no gano, por ejemplo cuando le vendo un producto a mi madre
+5- manejar las ventas a precios diferenciados, como cuando vendo por cantidad a un precio menor
+
+
+
+6-Despues de arreglar todos esos errores, hacer el computo total del mes en una sola grafica

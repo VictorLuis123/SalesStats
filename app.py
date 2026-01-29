@@ -80,12 +80,13 @@ if __name__ == '__main__':
     SHEET_ID = "1algDyWSWfiwGUrOKem64e73DnhxoZICRFlZs0BRnRk8"
     spread_sheet = client.open_by_key(SHEET_ID)
 
+    #worksheet_names contains the names of the worksheets that represent products
     worksheet_names = [
         ws.title for ws in spread_sheet.worksheets()
         if ws.title[-1] == 'P' 
     ]
 
-    sheet = spread_sheet.worksheet("Arroz(1kg)_P")
+    #sheets_list is a list of all the worksheets that represent products
     sheets_list = [spread_sheet.worksheet(ws_name) for ws_name in worksheet_names]
 
     #Hacer un diccionario de id:profit
@@ -98,6 +99,8 @@ if __name__ == '__main__':
     }
 
     
-    #Iterar las work_sheets, y por cada una obtener su id y asi el profit
+    #Iterar las work_sheets y ejecutar la funcion para ver los profits diarios por
+    #productos
     for work_sheet in sheets_list:
         singleWorksheetStats(work_sheet)
+        
