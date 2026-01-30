@@ -21,6 +21,9 @@ creds = Credentials.from_service_account_file(
 )
 
 def showBarGraph(days, profit, title):
+    """
+    Shows bar graph 
+    """
     fig, ax = plt.subplots()
 
     bars = ax.bar(days, profit)
@@ -47,6 +50,28 @@ def showBarGraph(days, profit, title):
 
     plt.tight_layout()
     plt.show()
+
+def showBarGraphInStreamlit(days, profit, title):
+    """"
+    Creates a Bar graph for showing it in Streamlit
+    """
+    fig, ax = plt.subplots()
+
+    bars = ax.bar(days, profit)
+    ax.axhline(0)
+
+    ax.set_xlabel("Day")
+    ax.set_ylabel("Profit")
+    ax.set_title(title)
+
+    ax.set_xticks(days)
+    labels = [str(d) if int(d) % 5 == 0 else "" for d in days]
+    ax.set_xticklabels(labels, rotation=45)
+
+    ax.yaxis.set_major_locator(MultipleLocator(250))
+
+    plt.tight_layout()
+    return fig
 
 
 #Implement the NO_PROFIT part now, because it does not need any more data
@@ -92,9 +117,9 @@ def singleWorksheetStats(work_sheet, count_gifts=True):
     for i in range(len(global_profit)):
         global_profit[i] += profit[i]
 
-    showBarGraph(days, profit, f"{work_sheet.title} Profit")
+    #showBarGraph(days, profit, f"{work_sheet.title} Profit")
 
-    
+
 
 if __name__ == '__main__':
     client = gspread.authorize(creds)
@@ -143,5 +168,6 @@ if __name__ == '__main__':
     print(total)
     
     showBarGraph(global_days, global_profit, "Global Profit")
-    
-        
+
+ 
+ 
