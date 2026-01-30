@@ -1,0 +1,93 @@
+import gspread
+from google.oauth2.service_account import Credentials
+
+# ===== CONFIG =====
+CREDENTIALS_FILE = "glowing-arcadia-485521-k3-7ef2080db84e.json"
+SHEET_ID = "1algDyWSWfiwGUrOKem64e73DnhxoZICRFlZs0BRnRk8"
+
+SCOPES = [
+    "https://www.googleapis.com/auth/spreadsheets",
+    "https://www.googleapis.com/auth/drive"
+]
+
+NORMAL_SELL = "NORMAL_SELL"
+LOST = "LOST"
+GIFT = "GIFT"
+
+
+# ===== AUTH =====
+def get_client():
+    creds = Credentials.from_service_account_file(
+        CREDENTIALS_FILE,
+        scopes=SCOPES
+    )
+    return gspread.authorize(creds)
+
+
+# ===== CORE LOGIC =====
+def single_worksheet_stats(ws, gid_to_profit, gid_to_selling_price, year=2026, month=1, count_gifts=True):
+    daily_profit = {day: 0 for day in range(1, 32)}
+    data = ws.get_all_records()
+
+    for row in data:
+        try:
+            pcs = int(row["Change"])
+        except Exception:
+            continue
+
+        if pcs >= 0:
+            continue
+
+        try:
+            m, d, y = map(int, row["Date"].split("/"))
+        except Exception:
+            continue
+
+        if y != year or m != month:
+            continue
+
+        unit_profit = int(gid_to_profit.get(ws.id, 0))
+        unit_price = int(gid_to_selling_price.get(ws.id, 0))
+
+        if row["Status"] == NORMAL_SELL:
+            daily_profit[d] += abs(pcs) * unit_profit
+        elif row["Status"] == LOST:
+            daily_profit[d] -= abs(pcs) * unit_price
+        elif row["Status"] == GIFT and count_gifts:
+            daily_profit[d] -= abs(pcs) * unit_price
+
+    return daily_profit
+
+
+def load_global_profit(year=2026, month=1):
+    client = get_client()
+    ss = client.open_by_key(SHEET_ID)
+
+    product_sheets = [
+        ws for ws in ss.worksheets()
+        if ws.title.endswith("P")
+    ]
+
+    config_ws = ss.worksheet("Config")
+    rows = config_ws.get_all_records()
+
+    gid_to_profit = {row[" Sheet GID "]: row["Unit Profit"] for row in rows}
+    gid_to_selling_price = {row[" Sheet GID "]: row["Selling Price"] for row in rows}
+
+    global_profit = {day: 0 for day in range(1, 32)}
+
+    for ws in product_sheets:
+        dp = single_worksheet_stats(
+            ws,
+            gid_to_profit,
+            gid_to_selling_price,
+            year,
+            month
+        )
+        for day in global_profit:
+            global_profit[day] += dp[day]
+
+    days = list(global_profit.keys())
+    profit = [global_profit[d] for d in days]
+
+    return days, profit
