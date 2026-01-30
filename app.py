@@ -1,6 +1,10 @@
 import gspread
 from google.oauth2.service_account import Credentials
 
+import matplotlib.pyplot as plt
+import mplcursors
+from matplotlib.ticker import MultipleLocator
+
 # Path to your service account JSON
 CREDENTIALS_FILE = "glowing-arcadia-485521-k3-7ef2080db84e.json"
 
@@ -15,42 +19,8 @@ creds = Credentials.from_service_account_file(
     CREDENTIALS_FILE,
     scopes=SCOPES
 )
-#Implement the NO_PROFIT part now, because it does not need any more data
-def singleWorksheetStats(work_sheet):
-    NO_PROFIT="NO_PROFIT"
-    NORMAL_SELL="NORMAL_SELL"
 
-    data = work_sheet.get_all_values()
-
-    daily_profit={}
-    for day in range(1, 32):
-        daily_profit[day] = 0
-
-
-    for row in data:
-        try:
-            pcs = int(row[1])
-        except (ValueError, TypeError, IndexError) as e:
-            continue
-        
-        if pcs < 0:
-            arr=(row[4].split('/'))
-            day = int(arr[1])
-            month = int(arr[0])
-            year = int(arr[2])
-            unit_profit = int(gid_to_profit[work_sheet.id])
-
-            if year == 2026 and month == 1:
-                if row[5] == NORMAL_SELL:
-                    daily_profit[day]+= abs(pcs)*unit_profit 
-
-    days = sorted(daily_profit.keys())
-    profit = [daily_profit[d] for d in days]
-    
-    import matplotlib.pyplot as plt
-    import mplcursors
-    from matplotlib.ticker import MultipleLocator
-
+def showBarGraph(days, profit, title):
     fig, ax = plt.subplots()
 
     bars = ax.bar(days, profit)
@@ -58,7 +28,7 @@ def singleWorksheetStats(work_sheet):
 
     ax.set_xlabel("Day")
     ax.set_ylabel("Profit")
-    ax.set_title(work_sheet.title)
+    ax.set_title(title)
 
     ax.set_xticks(days)
     labels = [str(d) if int(d) % 5 == 0 else "" for d in days]
@@ -78,6 +48,53 @@ def singleWorksheetStats(work_sheet):
     plt.tight_layout()
     plt.show()
 
+
+#Implement the NO_PROFIT part now, because it does not need any more data
+def singleWorksheetStats(work_sheet, count_gifts=True):
+    NO_PROFIT="NO_PROFIT"
+    NORMAL_SELL="NORMAL_SELL"
+    LOST="LOST"
+    GIFT="GIFT"
+
+    data = work_sheet.get_all_records()
+
+    daily_profit={}
+    for day in range(1, 32):
+        daily_profit[day] = 0
+
+
+    for row in data:
+        try:
+            pcs = int(row['Change'])
+        except (ValueError, TypeError, IndexError) as e:
+            continue
+        
+        if pcs < 0:
+            arr=(row['Date'].split('/'))
+            day = int(arr[1])
+            month = int(arr[0])
+            year = int(arr[2])
+            unit_profit = int(gid_to_profit[work_sheet.id])
+            unit_selling_price = int(gid_to_selling_price[work_sheet.id])
+
+            if year == 2026 and month == 1:
+                if row['Status'] == NORMAL_SELL:
+                    daily_profit[day]+= abs(pcs)*unit_profit
+                elif row['Status'] == LOST:
+                    daily_profit[day]-= abs(pcs)*unit_selling_price
+                elif row['Status'] == GIFT and count_gifts== True:
+                    daily_profit[day]-= abs(pcs)*unit_selling_price
+                    
+
+    days = sorted(daily_profit.keys())
+    profit = [daily_profit[d] for d in days]
+
+    for i in range(len(global_profit)):
+        global_profit[i] += profit[i]
+
+    showBarGraph(days, profit, f"{work_sheet.title} Profit")
+
+    
 
 if __name__ == '__main__':
     client = gspread.authorize(creds)
@@ -101,11 +118,30 @@ if __name__ == '__main__':
         row[" Sheet GID "]: row["Unit Profit"]
         for row in rows
     }
+    #Dictionary of id:sellling price
+    gid_to_selling_price = {
+        row[" Sheet GID "]: row["Selling Price"]
+        for row in rows
+    }
 
-    arroz_sheet=spread_sheet.worksheet("Arroz(1kg)_P")
-    singleWorksheetStats(arroz_sheet)
+
+    #Global Earnings
+    global_days=[0]*31
+    for i in range(len(global_days)):
+        global_days[i]=i+1
+
+    global_profit = [0]*31
+    
     #Iterar las work_sheets y ejecutar la funcion para ver los profits diarios por
     #productos
-    #for work_sheet in sheets_list:
-    #    singleWorksheetStats(work_sheet)
+    for work_sheet in sheets_list:
+        singleWorksheetStats(work_sheet)
+    total = 0
+    for x in global_profit:
+        total+=x
+    
+    print(total)
+    
+    showBarGraph(global_days, global_profit, "Global Profit")
+    
         
