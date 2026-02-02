@@ -28,6 +28,7 @@ def get_client():
 def single_worksheet_stats(ws, gid_to_profit, gid_to_selling_price, year=2026, month=1, count_gifts=True):
     daily_profit = {day: 0 for day in range(1, 32)}
     data = ws.get_all_records()
+    
 
     for row in data:
         try:
@@ -49,12 +50,15 @@ def single_worksheet_stats(ws, gid_to_profit, gid_to_selling_price, year=2026, m
         unit_profit = int(gid_to_profit.get(ws.id, 0))
         unit_price = int(gid_to_selling_price.get(ws.id, 0))
 
+        
+
         if row["Status"] == NORMAL_SELL:
             daily_profit[d] += abs(pcs) * unit_profit
         elif row["Status"] == LOST:
             daily_profit[d] -= abs(pcs) * unit_price
         elif row["Status"] == GIFT and count_gifts:
             daily_profit[d] -= abs(pcs) * unit_price
+        
 
     return daily_profit
 
