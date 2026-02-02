@@ -18,13 +18,14 @@ creds = Credentials.from_service_account_file(
 
 client = gspread.authorize(creds)
 
-def sync_config(spreadsheet, config_ws_name="Config"):
+def sync_config(spreadsheet, config_ws_name="Prices0226"):
     config_ws = spreadsheet.worksheet(config_ws_name)
 
     # Read existing config
     rows = config_ws.get_all_records()
-    #print(rows[0].keys())
-    config_by_gid = {int(r[' Sheet GID ']): r for r in rows}
+    print(type(rows[0][' Sheet GID ']))
+    #config_by_gid = {int(r[' Sheet GID ']): r for r in rows}
+    config_by_gid = {int(r[' Sheet GID ']): r for r in rows if r[' Sheet GID ']}
     
     # Get actual worksheets
     worksheets = spreadsheet.worksheets()
@@ -65,4 +66,4 @@ if  __name__ == "__main__":
     print("HIIIII")
     SHEET_ID = "1algDyWSWfiwGUrOKem64e73DnhxoZICRFlZs0BRnRk8"
     sh = client.open_by_key(SHEET_ID)
-    sync_config(sh)
+    sync_config(sh,"Prices0226")

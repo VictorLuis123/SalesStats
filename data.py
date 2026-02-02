@@ -28,7 +28,6 @@ def get_client():
 def single_worksheet_stats(ws, gid_to_profit, gid_to_selling_price, year=2026, month=1, count_gifts=True):
     daily_profit = {day: 0 for day in range(1, 32)}
     data = ws.get_all_records()
-    
 
     for row in data:
         try:
@@ -72,7 +71,17 @@ def load_global_profit(year=2026, month=1):
         if ws.title.endswith("P")
     ]
 
-    config_ws = ss.worksheet("Config")
+    month_str = str(month)
+    if len(month_str) == 1:
+        month_str = "0" + month_str
+
+    #price_worksheet_title represents the name of the worksheet that stores
+    # the prices for the given month and year
+    price_worksheet_title = month_str + str(year)[-2:]
+    price_worksheet_title = "Prices" + price_worksheet_title
+
+
+    config_ws = ss.worksheet(price_worksheet_title)
     rows = config_ws.get_all_records()
 
     gid_to_profit = {row[" Sheet GID "]: row["Unit Profit"] for row in rows}
