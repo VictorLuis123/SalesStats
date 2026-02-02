@@ -48,11 +48,15 @@ def single_worksheet_stats(ws, gid_to_profit, gid_to_selling_price, year=2026, m
 
         unit_profit = int(gid_to_profit.get(ws.id, 0))
         unit_price = int(gid_to_selling_price.get(ws.id, 0))
-
+        unit_purchase_price = unit_price - unit_profit
         
 
         if row["Status"] == NORMAL_SELL:
-            daily_profit[d] += abs(pcs) * unit_profit
+            if row["Special Price"]:
+                print(row["Special Price"])
+                daily_profit[d] += abs(pcs) *(int(row["Special Price"])- unit_purchase_price)
+            else:
+                daily_profit[d] += abs(pcs) * unit_profit
         elif row["Status"] == LOST:
             daily_profit[d] -= abs(pcs) * unit_price
         elif row["Status"] == GIFT and count_gifts:
