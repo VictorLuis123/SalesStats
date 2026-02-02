@@ -31,6 +31,11 @@ def show_bar_graph_plotly(days, profit, title):
             tickvals=days,
             ticktext=[str(d) if d % 5 == 0 else "" for d in days]
         ),
+        yaxis=dict(
+            range=[-3000, 6000],  # Initial view
+            autorange=False,  # Allows Plotly to auto-adjust if data doesn't fit
+            fixedrange=True  # Allows user to zoom/pan
+        ),
         template="plotly_white",
         height=500
     )
