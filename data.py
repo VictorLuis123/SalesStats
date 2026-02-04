@@ -53,7 +53,6 @@ def single_worksheet_stats(ws, gid_to_profit, gid_to_selling_price, year=2026, m
 
         if row["Status"] == NORMAL_SELL:
             if row["Special Price"]:
-                print(row["Special Price"])
                 daily_profit[d] += abs(pcs) *(int(row["Special Price"])- unit_purchase_price)
             else:
                 daily_profit[d] += abs(pcs) * unit_profit
