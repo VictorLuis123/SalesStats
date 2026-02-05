@@ -1,6 +1,7 @@
 import streamlit as st
 import plotly.graph_objects as go
 from data import load_global_profit
+from data import load_expenses
 
 
 @st.cache_data(ttl=300)  # cache for 5 minutes
@@ -47,6 +48,7 @@ def show_bar_graph_plotly(days, profit, title):
 st.set_page_config(page_title="Business Dashboard", layout="wide")
 st.title("📊 Business Dashboard")
 
+#THis button may be modified
 if st.button("🔄 Refresh data"):
     st.cache_data.clear()
     st.rerun()
@@ -62,3 +64,7 @@ st.metric("Total Profit", sum(profit))
 fig = show_bar_graph_plotly(days, profit, "Global Profit")
 st.plotly_chart(fig, use_container_width=True)
 
+days2, expenses = load_expenses(year, month)
+
+fig = show_bar_graph_plotly(days2, expenses, "Expenses")
+st.plotly_chart(fig, use_container_width=True)

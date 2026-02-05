@@ -22,7 +22,9 @@ def get_client():
         scopes=SCOPES
     )
     return gspread.authorize(creds)
-
+#I put client and ss here in order not to make multiple innecessary  connections
+client = get_client()
+ss = client.open_by_key(SHEET_ID)
 
 # ===== CORE LOGIC =====
 def single_worksheet_stats(ws, gid_to_profit, gid_to_selling_price, year=2026, month=1, count_gifts=True):
@@ -66,8 +68,8 @@ def single_worksheet_stats(ws, gid_to_profit, gid_to_selling_price, year=2026, m
 
 
 def load_global_profit(year=2026, month=1):
-    client = get_client()
-    ss = client.open_by_key(SHEET_ID)
+    #client = get_client()
+    #ss = client.open_by_key(SHEET_ID)
 
     product_sheets = [
         ws for ws in ss.worksheets()
@@ -107,3 +109,21 @@ def load_global_profit(year=2026, month=1):
     profit = [global_profit[d] for d in days]
 
     return days, profit
+
+def load_expenses(year=2026, month=1):
+    expenses_sheet = ss.worksheet('Expenses')
+    
+    rows = expenses_sheet.get_all_records()
+    expenses_dict = {day: 0 for day in range(1, 32)}
+
+    for row in rows:
+        m, d, y = row['Date'].split('/')
+        if(int(m) == month and row[' Expenses ']!=''):
+            x = int(row[' Expenses '])
+            expenses_dict[int(d)] += x
+
+    days = list(expenses_dict.keys())
+    expense = [expenses_dict[d] for d in days]
+
+    return days, expense
+
