@@ -10,14 +10,21 @@ def cached_load_global_profit(year, month):
 
 
 
-def show_bar_graph_plotly(days, profit, title):
+def show_bar_graph_plotly(days, profit, title, keyword_x = "Day", keyword_y = "Profit",keyword_hover = "Profit"):
     fig = go.Figure()
 
+    # Dynamic hovertemplate with HTML formatting
+    hovertemplate = (
+        f"<b><span style='color:#2E86C1'>{keyword_x}</span></b>: %{{customdata}}<br>"
+        f"<b><span style='color:#27AE60'>{keyword_hover}</span></b>: %{{y:$}}<br>"  # Currency formatting
+        "<extra></extra>"
+    )
+    
     fig.add_bar(
         x=days,
         y=profit,
         customdata=days,
-        hovertemplate="Day: %{customdata}<br>Profit: %{y}<extra></extra>",
+        hovertemplate= hovertemplate,
         marker_color=["green" if p >= 0 else "red" for p in profit]
     )
 
@@ -25,8 +32,8 @@ def show_bar_graph_plotly(days, profit, title):
 
     fig.update_layout(
         title=title,
-        xaxis_title="Day",
-        yaxis_title="Profit",
+        xaxis_title=keyword_x,
+        yaxis_title=keyword_y,
         xaxis=dict(
             tickmode="array",
             tickvals=days,
@@ -66,5 +73,5 @@ st.plotly_chart(fig, use_container_width=True)
 
 days2, expenses = load_expenses(year, month)
 
-fig = show_bar_graph_plotly(days2, expenses, "Expenses")
+fig = show_bar_graph_plotly(days2, expenses, "Expenses","Day","Expenses", "Daily expense")
 st.plotly_chart(fig, use_container_width=True)
