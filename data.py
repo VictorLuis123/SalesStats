@@ -1,5 +1,6 @@
 import gspread
 from google.oauth2.service_account import Credentials
+from collections import deque
 
 # ===== CONFIG =====
 CREDENTIALS_FILE = "glowing-arcadia-485521-k3-7ef2080db84e.json"
@@ -27,19 +28,18 @@ client = get_client()
 ss = client.open_by_key(SHEET_ID)
 
 # ===== CORE LOGIC =====
-def single_worksheet_stats(ws, gid_to_profit, gid_to_selling_price, year=2026, month=1, count_gifts=True):
+def single_worksheet_stats(ws, gid_to_profit, gid_to_selling_price,
+                           year=2026, month=1, count_gifts=True):
+
     daily_profit = {day: 0 for day in range(1, 32)}
     data = ws.get_all_records()
 
+    q = deque()
+    # each element: [units, entry_price, selling_price]
+
     for row in data:
-        try:
-            pcs = int(row["Change"])
-        except Exception:
-            continue
 
-        if pcs >= 0:
-            continue
-
+        # --- Parse date ---
         try:
             m, d, y = map(int, row["Date"].split("/"))
         except Exception:
@@ -48,23 +48,65 @@ def single_worksheet_stats(ws, gid_to_profit, gid_to_selling_price, year=2026, m
         if y != year or m != month:
             continue
 
-        unit_profit = int(gid_to_profit.get(ws.id, 0))
-        unit_price = int(gid_to_selling_price.get(ws.id, 0))
-        unit_purchase_price = unit_price - unit_profit
-        
+        # --- Parse change ---
+        try:
+            pcs = int(row["Change"])
+        except Exception:
+            continue
 
-        if row["Status"] == NORMAL_SELL:
-            if row["Special Price"]:
-                daily_profit[d] += abs(pcs) *(int(row["Special Price"])- unit_purchase_price)
-            else:
-                daily_profit[d] += abs(pcs) * unit_profit
-        elif row["Status"] == LOST:
-            daily_profit[d] -= abs(pcs) * unit_price
-        elif row["Status"] == GIFT and count_gifts:
-            daily_profit[d] -= abs(pcs) * unit_price
-        
+        # =============================
+        # ADD STOCK
+        # =============================
+        if pcs > 0:
+            try:
+                entry_price = int(row["Entry Price"])
+                selling_price = int(row["Selling Price"])
+            except Exception:
+                continue
+
+            q.append([pcs, entry_price, selling_price])
+            continue
+
+        # =============================
+        # REMOVE STOCK (SALE / LOSS / GIFT)
+        # =============================
+        units_to_remove = abs(pcs)
+
+        while units_to_remove > 0 and q:
+
+            batch_units, entry_price, selling_price = q[0]
+
+            used_units = min(batch_units, units_to_remove)
+
+            unit_profit = selling_price - entry_price
+
+            # --- Profit calculation ---
+            if row["Status"] == NORMAL_SELL:
+                if row["Special Price"]:
+                    special_price = int(row["Special Price"])
+                    daily_profit[d] += used_units * (special_price - entry_price)
+                else:
+                    daily_profit[d] += used_units * unit_profit
+
+            elif row["Status"] == LOST:
+                daily_profit[d] -= used_units * selling_price
+
+            elif row["Status"] == GIFT and count_gifts:
+                daily_profit[d] -= used_units * selling_price
+
+            # --- Update batch ---
+            q[0][0] -= used_units
+            units_to_remove -= used_units
+
+            if q[0][0] == 0:
+                q.popleft()
+
+        # Optional safety warning
+        if units_to_remove > 0:
+            print("Warning: Selling more units than available stock")
 
     return daily_profit
+
 
 
 def load_global_profit(year=2026, month=1):
@@ -111,6 +153,10 @@ def load_global_profit(year=2026, month=1):
     return days, profit
 
 def load_expenses(year=2026, month=1):
+    """
+    This function computes the expenses of every day of a given
+    month of a year
+    """
     expenses_sheet = ss.worksheet('Expenses')
     
     rows = expenses_sheet.get_all_records()
@@ -126,4 +172,3 @@ def load_expenses(year=2026, month=1):
     expense = [expenses_dict[d] for d in days]
 
     return days, expense
-
