@@ -45,35 +45,33 @@ def single_worksheet_stats(ws, gid_to_profit, gid_to_selling_price,
         except Exception:
             continue
 
-        if y != year or m != month:
-            continue
-
         # --- Parse change ---
         try:
             pcs = int(row["Change"])
         except Exception:
             continue
-
+        print(f"Llega aqui {pcs}")
         # =============================
         # ADD STOCK
         # =============================
-        if pcs > 0:
+        if pcs >= 0:
             try:
                 entry_price = int(row["Entry Price"])
                 selling_price = int(row["Selling Price"])
             except Exception:
                 continue
-
+            
             q.append([pcs, entry_price, selling_price])
             continue
 
         # =============================
         # REMOVE STOCK (SALE / LOSS / GIFT)
         # =============================
+
         units_to_remove = abs(pcs)
 
         while units_to_remove > 0 and q:
-
+            print(f"hey {q[0]}")
             batch_units, entry_price, selling_price = q[0]
 
             used_units = min(batch_units, units_to_remove)
@@ -81,18 +79,19 @@ def single_worksheet_stats(ws, gid_to_profit, gid_to_selling_price,
             unit_profit = selling_price - entry_price
 
             # --- Profit calculation ---
-            if row["Status"] == NORMAL_SELL:
-                if row["Special Price"]:
-                    special_price = int(row["Special Price"])
-                    daily_profit[d] += used_units * (special_price - entry_price)
-                else:
-                    daily_profit[d] += used_units * unit_profit
+            if y == year and m == month:
+                if row["Status"] == NORMAL_SELL:
+                    if row["Special Price"]:
+                        special_price = int(row["Special Price"])
+                        daily_profit[d] += used_units * (special_price - entry_price)
+                    else:
+                        daily_profit[d] += used_units * unit_profit
 
-            elif row["Status"] == LOST:
-                daily_profit[d] -= used_units * selling_price
+                elif row["Status"] == LOST:
+                    daily_profit[d] -= used_units * selling_price
 
-            elif row["Status"] == GIFT and count_gifts:
-                daily_profit[d] -= used_units * selling_price
+                elif row["Status"] == GIFT and count_gifts:
+                    daily_profit[d] -= used_units * selling_price
 
             # --- Update batch ---
             q[0][0] -= used_units
@@ -116,7 +115,9 @@ def load_global_profit(year=2026, month=1):
     product_sheets = [
         ws for ws in ss.worksheets()
         if ws.title.endswith("P")
+        #if ws.title=="Leche condensada(500 cup)_P"
     ]
+    #print(f"holaaa {len(product_sheets)}")
 
     month_str = str(month)
     if len(month_str) == 1:
@@ -163,10 +164,13 @@ def load_expenses(year=2026, month=1):
     expenses_dict = {day: 0 for day in range(1, 32)}
 
     for row in rows:
-        m, d, y = row['Date'].split('/')
-        if(int(m) == month and row[' Expenses ']!=''):
+        try:
+            m, d, y = map(int, row["Date"].split("/"))
+        except Exception:
+            continue
+        if(m == month and row[' Expenses ']!=''):
             x = int(row[' Expenses '])
-            expenses_dict[int(d)] += x
+            expenses_dict[d] += x
 
     days = list(expenses_dict.keys())
     expense = [expenses_dict[d] for d in days]
