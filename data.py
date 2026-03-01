@@ -28,8 +28,7 @@ client = get_client()
 ss = client.open_by_key(SHEET_ID)
 
 # ===== CORE LOGIC =====
-def single_worksheet_stats(ws, gid_to_profit, gid_to_selling_price,
-                           year=2026, month=1, count_gifts=True):
+def single_worksheet_stats(ws, year=2026, month=1, count_gifts=True):
 
     daily_profit = {day: 0 for day in range(1, 32)}
     data = ws.get_all_records()
@@ -88,10 +87,10 @@ def single_worksheet_stats(ws, gid_to_profit, gid_to_selling_price,
                         daily_profit[d] += used_units * unit_profit
 
                 elif row["Status"] == LOST:
-                    daily_profit[d] -= used_units * selling_price
+                    daily_profit[d] -= used_units * entry_price
 
                 elif row["Status"] == GIFT and count_gifts:
-                    daily_profit[d] -= used_units * selling_price
+                    daily_profit[d] -= used_units * entry_price
 
             # --- Update batch ---
             q[0][0] -= used_units
@@ -117,31 +116,11 @@ def load_global_profit(year=2026, month=1):
         if ws.title.endswith("P")
         #if ws.title=="Leche condensada(500 cup)_P"
     ]
-    #print(f"holaaa {len(product_sheets)}")
-
-    month_str = str(month)
-    if len(month_str) == 1:
-        month_str = "0" + month_str
-
-    #price_worksheet_title represents the name of the worksheet that stores
-    # the prices for the given month and year
-    price_worksheet_title = month_str + str(year)[-2:]
-    price_worksheet_title = "Prices" + price_worksheet_title
-
-
-    config_ws = ss.worksheet(price_worksheet_title)
-    rows = config_ws.get_all_records()
-
-    gid_to_profit = {row[" Sheet GID "]: row["Unit Profit"] for row in rows}
-    gid_to_selling_price = {row[" Sheet GID "]: row["Selling Price"] for row in rows}
-
     global_profit = {day: 0 for day in range(1, 32)}
 
     for ws in product_sheets:
         dp = single_worksheet_stats(
             ws,
-            gid_to_profit,
-            gid_to_selling_price,
             year,
             month
         )

@@ -73,5 +73,7 @@ st.plotly_chart(fig, use_container_width=True)
 
 days2, expenses = load_expenses(year, month)
 
+st.metric("Total Expenses", sum(expenses))
+
 fig = show_bar_graph_plotly(days2, expenses, "Expenses","Day","Expenses", "Daily expense")
 st.plotly_chart(fig, use_container_width=True)
