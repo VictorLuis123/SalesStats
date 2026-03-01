@@ -49,7 +49,6 @@ def single_worksheet_stats(ws, year=2026, month=1, count_gifts=True):
             pcs = int(row["Change"])
         except Exception:
             continue
-        print(f"Llega aqui {pcs}")
         # =============================
         # ADD STOCK
         # =============================
@@ -70,7 +69,6 @@ def single_worksheet_stats(ws, year=2026, month=1, count_gifts=True):
         units_to_remove = abs(pcs)
 
         while units_to_remove > 0 and q:
-            print(f"hey {q[0]}")
             batch_units, entry_price, selling_price = q[0]
 
             used_units = min(batch_units, units_to_remove)
@@ -105,8 +103,40 @@ def single_worksheet_stats(ws, year=2026, month=1, count_gifts=True):
 
     return daily_profit
 
+def load_expenses(year=2026, month=1, sheet_name ='Expenses', column_name=' Expenses ',factor = 1):
+    """
+    This function computes the value of a product(or expenses)
+    that do not require stock
+    
+    year: the year we are interested on
+    month: the month we are interested on
+    sheet_name: Name of the sheet we are working on
+    column_name: Name of the column that stores the unities sold (or expenses)
+    factor: price of a single product (or 1 if is the expenses)
+    """
+
+    expenses_sheet = ss.worksheet(sheet_name)
+    
+    rows = expenses_sheet.get_all_records()
+    expenses_dict = {day: 0 for day in range(1, 32)}
+
+    for row in rows:
+        try:
+            m, d, y = map(int, row["Date"].split("/"))
+        except Exception:
+            continue
+        if(y == year and m == month and row[column_name]!=''):
+
+            x = int(row[column_name])
+            
+            expenses_dict[d] += x*factor
 
 
+    days = list(expenses_dict.keys())
+    expense = [expenses_dict[d] for d in days]
+
+    return expenses_dict
+    
 def load_global_profit(year=2026, month=1):
     #client = get_client()
     #ss = client.open_by_key(SHEET_ID)
@@ -114,10 +144,8 @@ def load_global_profit(year=2026, month=1):
     product_sheets = [
         ws for ws in ss.worksheets()
         if ws.title.endswith("P")
-        #if ws.title=="Leche condensada(500 cup)_P"
-    ]
+    ]   
     global_profit = {day: 0 for day in range(1, 32)}
-
     for ws in product_sheets:
         dp = single_worksheet_stats(
             ws,
@@ -128,30 +156,14 @@ def load_global_profit(year=2026, month=1):
             global_profit[day] += dp[day]
 
     days = list(global_profit.keys())
-    profit = [global_profit[d] for d in days]
-
-    return days, profit
-
-def load_expenses(year=2026, month=1):
-    """
-    This function computes the expenses of every day of a given
-    month of a year
-    """
-    expenses_sheet = ss.worksheet('Expenses')
+    profit = [0 for _ in range(0,32)]
+    for d in range(1,31):
+        profit[d]+=global_profit[d]    
     
-    rows = expenses_sheet.get_all_records()
-    expenses_dict = {day: 0 for day in range(1, 32)}
-
-    for row in rows:
-        try:
-            m, d, y = map(int, row["Date"].split("/"))
-        except Exception:
-            continue
-        if(m == month and row[' Expenses ']!=''):
-            x = int(row[' Expenses '])
-            expenses_dict[d] += x
-
-    days = list(expenses_dict.keys())
-    expense = [expenses_dict[d] for d in days]
-
-    return days, expense
+    ice_profit_dict = load_expenses(year=year, month = month, sheet_name="Hielos", column_name='Sells', factor= 50)
+    for i in ice_profit_dict:
+        global_profit[i]+=ice_profit_dict[i]
+        print(f"{i} : {ice_profit_dict[i]}")
+    
+    return global_profit
+    #return days, profit
