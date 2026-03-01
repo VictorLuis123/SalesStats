@@ -64,16 +64,25 @@ year = st.selectbox("Year", [2025, 2026], index=1)
 month = st.selectbox("Month", list(range(1, 13)), index=0)
 
 with st.spinner("Loading data..."):
-    days, profit = cached_load_global_profit(year, month)
+    global_profit_dict = cached_load_global_profit(year, month)
+st.metric("Total Profit", sum(global_profit_dict.values()))
 
-st.metric("Total Profit", sum(profit))
-
-fig = show_bar_graph_plotly(days, profit, "Global Profit")
+fig = show_bar_graph_plotly(
+    list(global_profit_dict.keys()),
+    list(global_profit_dict.values()),
+    "Global Profit")
 st.plotly_chart(fig, use_container_width=True)
 
-days2, expenses = load_expenses(year, month)
+expenses_dictionary = load_expenses(year, month)
 
-st.metric("Total Expenses", sum(expenses))
+st.metric("Total Expenses", sum(expenses_dictionary.values()))
 
-fig = show_bar_graph_plotly(days2, expenses, "Expenses","Day","Expenses", "Daily expense")
+fig = show_bar_graph_plotly(
+    list(expenses_dictionary.keys()),
+    list(expenses_dictionary.values()),
+    "Expenses",
+    "Day",
+    "Expenses",
+    "Daily expense"
+    )
 st.plotly_chart(fig, use_container_width=True)
