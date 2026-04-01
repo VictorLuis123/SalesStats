@@ -2,9 +2,8 @@ import gspread
 from google.oauth2.service_account import Credentials
 from collections import deque
 
-print("Entreeee")
 # ===== CONFIG =====
-CREDENTIALS_FILE = "glowing-arcadia-485521-k3-7ef2080db84e.json"
+CREDENTIALS_FILE = "glowing-arcadia-485521-k3-dbdd7853fb7f.json"
 SHEET_ID = "1algDyWSWfiwGUrOKem64e73DnhxoZICRFlZs0BRnRk8"
 
 SCOPES = [
