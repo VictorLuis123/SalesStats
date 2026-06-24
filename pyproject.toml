@@ -1,0 +1,42 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.backends._legacy:_Backend"
+
+[project]
+name = "sales-stats"
+version = "0.1.0"
+description = "Business profit and expense tracking dashboard with FIFO inventory method"
+readme = "README.md"
+requires-python = ">=3.10"
+license = {text = "MIT"}
+keywords = ["business", "inventory", "fifo", "profit", "streamlit"]
+
+authors = [
+    {name = "Victor Luis"},
+]
+
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "License :: OSI Approved :: MIT License",
+    "Topic :: Office/Business :: Financial",
+]
+
+dependencies = [
+    "streamlit>=1.53",
+    "plotly>=6.5",
+    "gspread>=6.2",
+    "google-auth>=2.48",
+    "pandas>=2.3",
+    "python-dotenv>=1.0",
+]
+
+[project.urls]
+Homepage = "https://github.com/tu-usuario/sales-stats"
+Source = "https://github.com/tu-usuario/sales-stats"
+Issues = "https://github.com/tu-usuario/sales-stats/issues"
+
+[tool.setuptools.packages.find]
+include = ["*"]
