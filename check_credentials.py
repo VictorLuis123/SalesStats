@@ -1,8 +1,14 @@
+import os
+from dotenv import load_dotenv
 from google.oauth2 import service_account
 from google.auth.transport.requests import Request
 
+load_dotenv()
+
+CREDENTIALS_FILE = os.getenv("CREDENTIALS_FILE")
+
 creds = service_account.Credentials.from_service_account_file(
-    "glowing-arcadia-485521-k3-dbdd7853fb7f.json",
+    CREDENTIALS_FILE,
     scopes=["https://www.googleapis.com/auth/cloud-platform"]
 )
 
